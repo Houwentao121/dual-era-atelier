@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>双时华裳 · Dual-Era Atelier — 古今精致换装与灵宠高定工坊</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body data-era-theme="ancient">
+  <!-- Ambient floating silk sheen backdrop -->
+  <div class="bg-aurora" aria-hidden="true"></div>
+
+  <!-- Top Navigation & Atelier Header -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-emblem" aria-hidden="true">✦</div>
+      <div class="brand-text">
+        <h1>双时华裳</h1>
+        <span class="brand-sub">DUAL-ERA ATELIER</span>
+      </div>
+    </div>
+
+    <nav class="mode-switch" aria-label="游戏模式">
+      <button class="mode-btn active" data-mode="free" id="btnModeFree">
+        <span class="mode-icon">✧</span>自由换装
+      </button>
+      <button class="mode-btn" data-mode="challenge" id="btnModeChallenge">
+        <span class="mode-icon">♛</span>主题委托
+      </button>
+      <button class="mode-btn" data-mode="compendium" id="btnModeCompendium">
+        <span class="mode-icon">❖</span>图鉴与工坊
+      </button>
+    </nav>
+
+    <div class="topbar-actions">
+      <div class="currency-pill" title="完成主题委托赚取星光，可在图鉴工坊解锁典藏华服与珍稀灵宠">
+        <span class="currency-star">✦</span>
+        <span id="starlightCount">320</span>
+        <span class="currency-label">星光</span>
+      </div>
+      <button class="icon-pill-btn" id="btnRandom" title="随机古今灵感搭配">
+        <span>🎲</span><em>随机灵感</em>
+      </button>
+      <button class="icon-pill-btn" id="btnPhoto" title="生成杂志封面或古风画卷海报">
+        <span>📸</span><em>定格出片</em>
+      </button>
+      <button class="primary-gold-btn" id="btnEvaluate">
+        <span>✦</span>提交评分
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="atelier-layout">
+    <!-- Left / Center: Live Dress-Up Stage -->
+    <section class="stage-column">
+      <!-- Active Challenge Banner (visible when a challenge is active) -->
+      <div class="challenge-banner hidden" id="challengeBanner">
+        <div class="challenge-banner-left">
+          <div class="challenge-tag-row">
+            <span class="era-badge" id="bannerEra">古代</span>
+            <span class="challenge-title" id="bannerTitle">长安上元灯会</span>
+          </div>
+          <p class="challenge-desc" id="bannerDesc">灯火十里映明月，请搭配一套华丽典雅的古代盛装出席夜游。</p>
+          <div class="challenge-hints" id="bannerHints"></div>
+        </div>
+        <div class="challenge-banner-actions">
+          <button class="ghost-mini-btn" id="btnSwitchChallenge">切换委托</button>
+          <button class="primary-gold-btn small" id="btnBannerScore">呈上评分</button>
+        </div>
+      </div>
+
+      <!-- Canvas Frame -->
+      <div class="stage-frame" id="stageFrame">
+        <canvas id="stageCanvas" width="900" height="1320"></canvas>
+
+        <!-- Interactive Pet Speech Bubble -->
+        <div class="pet-bubble hidden" id="petBubble">
+          <span id="petBubbleText">喵~ 这套礼服好闪耀呀！</span>
+        </div>
+
+        <!-- Live Hidden Bond Indicator Pill -->
+        <div class="bond-live-pill hidden" id="bondLivePill">
+          <span class="bond-spark">✦</span>
+          <span id="bondLiveText">羁绊共鸣</span>
+        </div>
+
+        <!-- Camera Focus Floating Controls (Top-Left of Stage) -->
+        <div class="stage-float-tl">
+          <div class="camera-pills" role="group" aria-label="镜头焦距">
+            <button class="cam-btn active" data-cam="full" title="全身全景">全身</button>
+            <button class="cam-btn" data-cam="face" title="精致妆容特写">妆容</button>
+            <button class="cam-btn" data-cam="pet" title="萌宠装扮特写">萌宠</button>
+          </div>
+        </div>
+
+        <!-- Stage Ambience Quick Controls (Top-Right of Stage) -->
+        <div class="stage-float-tr">
+          <button class="stage-round-btn" id="btnToggleFx" title="切换前景氛围特效">
+            <span id="fxIcon">✨</span>
+          </button>
+          <button class="stage-round-btn" id="btnPetInteract" title="抚摸萌宠互动">
+            <span>🐾</span>
+          </button>
+          <button class="stage-round-btn" id="btnResetLook" title="恢复基础造型">
+            <span>↺</span>
+          </button>
+        </div>
+
+        <!-- Bottom Stage Caption Bar -->
+        <div class="stage-float-bottom">
+          <div class="look-summary" id="lookSummary">
+            <span class="summary-chip" id="summaryEra">古代华裳</span>
+            <span class="summary-name" id="summaryOutfit">盛唐霓裳 · 齐胸襦裙</span>
+            <span class="summary-sep">·</span>
+            <span class="summary-pet" id="summaryPet">伴侣：星蓝布偶猫</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right: Luxury Wardrobe & Pet Dressing Drawer -->
+    <aside class="wardrobe-column">
+      <!-- Primary Domain Switch: Character vs Pet -->
+      <div class="domain-tabs">
+        <button class="domain-tab active" data-domain="character" id="tabDomainChar">
+          <span class="domain-emblem">❀</span>
+          <div>
+            <strong>佳人妆造</strong>
+            <small>古今华服 · 妆容 · 头饰 · 手杖</small>
+          </div>
+        </button>
+        <button class="domain-tab" data-domain="pet" id="tabDomainPet">
+          <span class="domain-emblem">🐾</span>
+          <div>
+            <strong>灵宠装扮</strong>
+            <small>萌宠切换 · 头饰 · 颈饰 · 披风</small>
+          </div>
+        </button>
+      </div>
+
+      <!-- Category Navigation Strip -->
+      <div class="category-bar" id="categoryBar"></div>
+
+      <!-- Sub-controls: Era Filter / Makeup Subtabs / Dye Swatches -->
+      <div class="subcontrol-panel" id="subcontrolPanel">
+        <!-- Populated dynamically based on selected category -->
+      </div>
+
+      <!-- Item Grid -->
+      <div class="item-grid-wrap">
+        <div class="item-grid" id="itemGrid"></div>
+      </div>
+
+      <!-- Wardrobe Footer Status -->
+      <div class="wardrobe-footer">
+        <div class="pet-mood-bar" id="petMoodBar">
+          <span class="mood-label">人宠默契度</span>
+          <div class="mood-track"><div class="mood-fill" id="moodFill" style="width: 72%"></div></div>
+          <span class="mood-val" id="moodVal">72%</span>
+        </div>
+        <button class="quick-pet-action" id="btnQuickMatch" title="一键推荐与当前服装呼应的萌宠装扮">
+          ✦ 人宠一键呼应
+        </button>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Modal: Theme Challenges -->
+  <div class="modal-backdrop hidden" id="modalChallenges">
+    <div class="modal-card modal-wide">
+      <div class="modal-header">
+        <div>
+          <span class="modal-eyebrow">CHRONO COMMISSIONS</span>
+          <h2>古今时空委托关卡</h2>
+        </div>
+        <button class="modal-close" data-close="modalChallenges">✕</button>
+      </div>
+      <div class="challenge-filter-bar" id="challengeFilterBar">
+        <button class="filter-chip active" data-cfilter="all">全部委托 (9)</button>
+        <button class="filter-chip" data-cfilter="modern">现代高定 (3)</button>
+        <button class="filter-chip" data-cfilter="ancient">古代华裳 (3)</button>
+        <button class="filter-chip" data-cfilter="crossover">古今跨界彩蛋 (3)</button>
+      </div>
+      <div class="challenge-grid" id="challengeGrid"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Multi-Dimensional Score & Judge Critique -->
+  <div class="modal-backdrop hidden" id="modalScore">
+    <div class="modal-card modal-score">
+      <div class="modal-header">
+        <div>
+          <span class="modal-eyebrow" id="scoreEyebrow">ATELIER EVALUATION</span>
+          <h2 id="scoreThemeTitle">自由赏析评审</h2>
+        </div>
+        <button class="modal-close" data-close="modalScore">✕</button>
+      </div>
+
+      <div class="score-hero">
+        <div class="rank-medallion" id="rankMedallion">
+          <span class="rank-letter" id="rankLetter">S</span>
+          <span class="rank-sub">评级</span>
+        </div>
+        <div class="score-hero-info">
+          <div class="total-score-row">
+            <span class="total-score-num" id="totalScoreNum">92</span>
+            <span class="total-score-max">/ 100</span>
+            <span class="reward-pill" id="scoreRewardPill">+45 ✦星光</span>
+          </div>
+          <div class="award-title-badge" id="awardTitleBadge">「绝世风华 · 时空谬斯」</div>
+          <div class="bond-bonus-list" id="bondBonusList"></div>
+        </div>
+      </div>
+
+      <div class="score-body">
+        <div class="radar-panel">
+          <canvas id="radarCanvas" width="280" height="240"></canvas>
+        </div>
+        <div class="breakdown-panel">
+          <div class="dimension-bars" id="dimensionBars"></div>
+          <div class="judge-comments" id="judgeComments"></div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="ghost-btn" data-close="modalScore">继续微调搭配</button>
+        <button class="primary-gold-btn" id="btnScoreToPhoto">📸 立即定格出片</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Photo & Poster Studio -->
+  <div class="modal-backdrop hidden" id="modalPhoto">
+    <div class="modal-card modal-photo">
+      <div class="modal-header">
+        <div>
+          <span class="modal-eyebrow">POSTER STUDIO</span>
+          <h2>定格出片 · 杂志封面与古风画卷</h2>
+        </div>
+        <button class="modal-close" data-close="modalPhoto">✕</button>
+      </div>
+
+      <div class="photo-layout">
+        <div class="poster-preview-wrap">
+          <canvas id="posterCanvas" width="900" height="1320"></canvas>
+        </div>
+        <div class="poster-controls">
+          <div class="control-group">
+            <label>选择海报模板</label>
+            <div class="template-grid" id="posterTemplates">
+              <button class="template-btn active" data-tpl="magazine">
+                <strong>现代高定杂志</strong>
+                <small>VOGUE 风格鎏金排版</small>
+              </button>
+              <button class="template-btn" data-tpl="scroll">
+                <strong>古代锦绣画卷</strong>
+                <small>宣纸边框 + 竖排题字印章</small>
+              </button>
+              <button class="template-btn" data-tpl="clean">
+                <strong>典藏纯净大片</strong>
+                <small>极简鎏金细框无字壁纸</small>
+              </button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label for="posterTitleInput">主标题 / 卷首题名</label>
+            <input type="text" id="posterTitleInput" maxlength="16" value="双时华裳 · 绝代风华" />
+          </div>
+
+          <div class="control-group">
+            <label for="posterSubtitleInput">副标题 / 题诗落款</label>
+            <input type="text" id="posterSubtitleInput" maxlength="28" value="云想衣裳花想容 · 春风拂槛露华浓" />
+          </div>
+
+          <div class="control-group">
+            <label>光影滤镜调色</label>
+            <div class="filter-row" id="posterFilters">
+              <button class="filter-chip active" data-pfilter="none">原色澄澈</button>
+              <button class="filter-chip" data-pfilter="warm">暖金电影</button>
+              <button class="filter-chip" data-pfilter="dream">柔雾珠光</button>
+              <button class="filter-chip" data-pfilter="ink">清冷月华</button>
+            </div>
+          </div>
+
+          <div class="poster-cta">
+            <button class="primary-gold-btn full" id="btnDownloadPoster">⬇ 保存高清典藏海报 (PNG)</button>
+            <p class="poster-tip">海报将自动融合当前人物妆造、手杖流光与萌宠装扮生成 900×1320 高清成品。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Compendium & Starlight Atelier Shop -->
+  <div class="modal-backdrop hidden" id="modalCompendium">
+    <div class="modal-card modal-wide">
+      <div class="modal-header">
+        <div>
+          <span class="modal-eyebrow">ATELIER ARCHIVE &amp; BONDS</span>
+          <h2>华裳图鉴 · 典藏工坊与隐藏羁绊</h2>
+        </div>
+        <button class="modal-close" data-close="modalCompendium">✕</button>
+      </div>
+
+      <div class="compendium-tabs">
+        <button class="filter-chip active" data-comptab="shop">✦ 星光典藏解锁</button>
+        <button class="filter-chip" data-comptab="bonds">❀ 隐藏羁绊秘籍 (6)</button>
+        <button class="filter-chip" data-comptab="stats">❖ 收集成就一览</button>
+      </div>
+
+      <div class="compendium-body" id="compendiumBody"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast hidden" id="toast"></div>
+
+  <!-- Modular Game Scripts -->
+  <script src="js/data.js"></script>
+  <script src="js/art_scenes.js"></script>
+  <script src="js/art_character.js"></script>
+  <script src="js/art_outfits.js"></script>
+  <script src="js/art_accessories.js"></script>
+  <script src="js/art_pets.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
